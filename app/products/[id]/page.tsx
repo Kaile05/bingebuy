@@ -1,4 +1,6 @@
 import Image from "next/image"
+import { SingleProductResponse } from "@/types/product"
+import ProductActions from "./ProductActions"
 
 type Props = {
   params: Promise<{
@@ -9,10 +11,8 @@ type Props = {
 export default async function ProductPage({ params }: Props) {
   const { id } = await params
   const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/products/${id}`)
-  const data = await response.json()
+  const data: SingleProductResponse = await response.json()
   const product = data.data
-
-  console.log(product)
 
   return (
     <main className="grid md:grid-cols-2 justify-center max-h-min md:p-5">
@@ -34,6 +34,7 @@ export default async function ProductPage({ params }: Props) {
         <h2 className="text-2xl mt-2">{product.rating}⭐</h2>
         <h2 className="text-slate-600 mt-2 md:2xl">{product.stock} left</h2>
         <p className="md:text-2xl mt-2">{product.description}</p>
+        <ProductActions stock={product.stock}/>
       </section>
     </main>
   )

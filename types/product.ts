@@ -44,3 +44,9 @@ export type ProductResponse = {
       }
     }
   }
+
+export type SingleProductResponse = {
+  success: boolean
+  message: string
+  data: DatabaseProduct
+}
