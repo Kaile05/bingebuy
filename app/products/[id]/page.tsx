@@ -15,8 +15,8 @@ export default async function ProductPage({ params }: Props) {
   console.log(product)
 
   return (
-    <main className="grid md:grid-cols-2 justify-center max-h-min py-10 px-10">
-      <section className="bg-red-50">
+    <main className="grid md:grid-cols-2 justify-center max-h-min md:p-5">
+      <section className="bg-gray-200">
         <Image 
           src = {product.image ?? "/placeholder.png"}
           alt = {product.name}
@@ -28,11 +28,11 @@ export default async function ProductPage({ params }: Props) {
       </section>
 
       <section className="bg-slate-50 p-5">
-        <h1 className="text-3xl font-bold mt-2">{product.name}</h1>
-        <h2 className="text-2xl font-semibold mt-2">₱{product.price}</h2>
-        <h2 className="text-2xl mt-2">{product.category}</h2>
-        <h2>{product.rating}⭐</h2>
-        <h2 className="text-slate-600 mt-2">{product.stock} left</h2>
+        <h1 className="text-3xl font-bold mt-2 md:text-5xl">{product.name}</h1>
+        <h2 className="text-2xl font-semibold mt-2 md:text-4xl">₱{product.price}</h2>
+        <h2 className="text-2xl mt-2 md:text-3xl">{product.category}</h2>
+        <h2 className="text-2xl mt-2">{product.rating}⭐</h2>
+        <h2 className="text-slate-600 mt-2 md:2xl">{product.stock} left</h2>
         <p className="md:text-2xl mt-2">{product.description}</p>
       </section>
     </main>
