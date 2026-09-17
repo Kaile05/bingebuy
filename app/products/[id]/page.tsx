@@ -21,8 +21,8 @@ export default async function ProductPage({ params }: Props) {
           src = {product.image ?? "/placeholder.png"}
           alt = {product.name}
           width = {300}
-          height= {300}
-          className="w-full"
+          height = {300}
+          className ="w-full"
         
         />
       </section>
@@ -34,7 +34,13 @@ export default async function ProductPage({ params }: Props) {
         <h2 className="text-2xl mt-2">{product.rating}⭐</h2>
         <h2 className="text-slate-600 mt-2 md:2xl">{product.stock} left</h2>
         <p className="md:text-2xl mt-2">{product.description}</p>
-        <ProductActions stock={product.stock}/>
+        <ProductActions 
+          productId = {product.id}
+          name = {product.name}
+          price = {product.price}
+          image = {product.image}
+          stock = {product.stock}
+        />
       </section>
     </main>
   )
