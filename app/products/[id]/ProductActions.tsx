@@ -1,8 +1,9 @@
-'use client'
+"use client"
 
 import { useContext, useState } from "react"
 import QuantitySelector from "./QuantitySelector"
 import { CartContext } from "@/app/providers/CartProvider"
+import Link from "next/link"
 
 type Props = {
   productId: number
@@ -48,10 +49,15 @@ export default function ProductActions({
           }
 
           cartContext.addToCart(cartItem)
+          console.log("Added to cart:", cartItem)
         }}
        >
         Add to cart
        </button>
+
+       <Link href="/cart">
+        go to Cart
+       </Link>
     </>
   )
 }

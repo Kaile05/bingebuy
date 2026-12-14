@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import {  ResultSetHeader } from "mysql2"
+import { ResultSetHeader } from "mysql2"
 import { getProducts } from "@/lib/product"
 import { successResponse, errorResponse } from "@/lib/response"
 import { hasUnexpectedFields, PRODUCT_FIELDS, validateProductData } from "@/lib/validation"

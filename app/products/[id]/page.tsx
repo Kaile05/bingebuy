@@ -23,7 +23,6 @@ export default async function ProductPage({ params }: Props) {
           width = {300}
           height = {300}
           className ="w-full"
-        
         />
       </section>
 
