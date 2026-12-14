@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from "react"
+import { useContext, useState } from "react"
 import QuantitySelector from "./QuantitySelector"
+import { CartContext } from "@/app/providers/CartProvider"
 
 type Props = {
   productId: number
@@ -18,7 +19,13 @@ export default function ProductActions({
   image,
   stock
 }: Props) {
+
   const [quantity, setQuantity] = useState(1)
+  const cartContext = useContext(CartContext)
+
+  if (!cartContext){
+    throw new Error("ProductActions must be used inside CartProvider")
+  }
 
   return (
     <>
@@ -40,13 +47,11 @@ export default function ProductActions({
             quantity
           }
 
-          console.log(cartItem)
+          cartContext.addToCart(cartItem)
         }}
-       
        >
         Add to cart
        </button>
     </>
   )
-
 }
