@@ -1,9 +1,9 @@
 "use client"
 
-import { useContext, useState } from "react"
-import QuantitySelector from "./QuantitySelector"
-import { CartContext } from "@/app/providers/CartProvider"
 import Link from "next/link"
+import { useState } from "react"
+import { useCart } from "@/app/providers/CartProvider"
+import QuantitySelector from "@/components/QuantitySelector"
 
 type Props = {
   productId: number
@@ -20,44 +20,57 @@ export default function ProductActions({
   image,
   stock
 }: Props) {
-
   const [quantity, setQuantity] = useState(1)
-  const cartContext = useContext(CartContext)
+  const [added, setAdded] = useState(false)
+  const { cart, addToCart } = useCart()
 
-  if (!cartContext){
-    throw new Error("ProductActions must be used inside CartProvider")
+  const inCart =
+    cart.find(item => item.productId === productId)?.quantity ?? 0
+  const available = stock - inCart
+
+  if (stock < 1) {
+    return <p className="mt-6 text-lg font-semibold text-red-700">Sold out</p>
   }
 
   return (
-    <>
-      <QuantitySelector
-        stock={stock}
-        onQuantityChange={(newQuantity) => {
-          setQuantity(newQuantity)
-        }}
-       />
+    <div className="mt-6">
+      <p className={stock <= 5 ? "font-medium text-red-700" : "text-slate-600"}>
+        {stock <= 5 ? `Only ${stock} left` : `${stock} in stock`}
+      </p>
 
-       <button
-        onClick={() => {
+      {available > 0 ? (
+        <div className="mt-3 flex flex-wrap gap-3">
+          <QuantitySelector
+            label={name}
+            quantity={quantity}
+            max={available}
+            onQuantityChange={setQuantity}
+          />
+          <button
+            className="button-primary flex-1"
+            onClick={() => {
+              addToCart({ productId, name, price, image, stock, quantity })
+              setQuantity(1)
+              setAdded(true)
+            }}
+          >
+            Add to cart
+          </button>
+        </div>
+      ) : (
+        <p className="mt-3">All available stock is already in your cart.</p>
+      )}
 
-          const cartItem = {
-            productId,
-            name,
-            price,
-            image,
-            quantity
-          }
-
-          cartContext.addToCart(cartItem)
-          console.log("Added to cart:", cartItem)
-        }}
-       >
-        Add to cart
-       </button>
-
-       <Link href="/cart">
-        go to Cart
-       </Link>
-    </>
+      <p role="status" className="mt-4 min-h-6">
+        {added && inCart > 0 && (
+          <>
+            Added. You have {inCart} in your cart.{" "}
+            <Link href="/cart" className="font-semibold underline">
+              View cart
+            </Link>
+          </>
+        )}
+      </p>
+    </div>
   )
 }

@@ -1,5 +1,5 @@
-
 import { handleError } from "@/lib/error"
+import { isAdminRequest } from "@/lib/admin"
 import { successResponse, errorResponse } from "@/lib/response"
 import { 
   getProductById,
@@ -58,6 +58,12 @@ export async function PUT(
   request: Request,
   { params } : { params: Promise<{ id: string}> }
 ) {
+  if (!(await isAdminRequest(request))) {
+    return errorResponse(
+      "Admin access required",
+      401
+    )
+  }
 
   let body: unknown
 
@@ -143,6 +149,12 @@ export async function PATCH(
   request: Request,
   { params } : { params: Promise<{ id: string}>}
 ) {
+  if (!(await isAdminRequest(request))) {
+    return errorResponse(
+      "Admin access required",
+      401
+    )
+  }
 
   let body: unknown
   const { id } = await params
@@ -159,7 +171,7 @@ export async function PATCH(
 
     body = await request.json()
     
-  } catch (error) {
+  } catch {
     return errorResponse (
       "Invalid request",
       400
@@ -226,6 +238,13 @@ export async function DELETE(
   request: Request,
   { params } : { params: Promise<{ id: string }>}
 ) {
+  if (!(await isAdminRequest(request))) {
+    return errorResponse(
+      "Admin access required",
+      401
+    )
+  }
+
   const { id } = await params
   const productId = validateProductId(id)
 
@@ -257,4 +276,4 @@ export async function DELETE(
       "Failed to delete product"
     )
   }  
-}
+}

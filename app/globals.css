@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --foreground: #ffffff;
-  --background: #171717;
+  --background: #ffffff;
+  --foreground: #0f172a;
 }
 
 @theme inline {
@@ -12,15 +12,37 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground: #0a0a0a;
-    --background: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue-600);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .button-primary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md bg-yellow-400 px-5 py-2 font-semibold text-slate-950 transition-colors hover:bg-yellow-300 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500;
+  }
+
+  .button-secondary {
+    @apply inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 bg-white px-5 py-2 font-semibold text-slate-900 transition-colors hover:border-slate-900 disabled:cursor-not-allowed disabled:text-slate-400;
+  }
+
+  .field {
+    @apply min-h-11 w-full rounded-md border border-slate-400 bg-white px-3 py-2 text-base text-slate-900;
+  }
+
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 py-8 md:px-6 md:py-12;
+  }
 }

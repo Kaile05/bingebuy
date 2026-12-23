@@ -1,46 +1,87 @@
+import type { Metadata } from "next"
 import Image from "next/image"
-import { SingleProductResponse } from "@/types/product"
+import Link from "next/link"
+import { notFound } from "next/navigation"
+import { cache } from "react"
+import { formatCategory, formatPrice } from "@/lib/format"
+import { getProductById } from "@/lib/product"
+import { validateProductId } from "@/lib/validation"
 import ProductActions from "./ProductActions"
 
-type Props = {
-  params: Promise<{
-    id: string
-  }>
+// cache() lets the page and its metadata share one database read.
+const loadProduct = cache(async (id: string) => {
+  const productId = validateProductId(id)
+  const product = productId === null ? null : await getProductById(productId)
+
+  if (product === null) {
+    notFound()
+  }
+
+  return product
+})
+
+export async function generateMetadata({
+  params
+}: PageProps<"/products/[id]">): Promise<Metadata> {
+  const product = await loadProduct((await params).id)
+
+  return {
+    title: product.name,
+    description: product.description
+  }
 }
 
-export default async function ProductPage({ params }: Props) {
-  const { id } = await params
-  const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/products/${id}`)
-  const data: SingleProductResponse = await response.json()
-  const product = data.data
+export default async function ProductPage({
+  params
+}: PageProps<"/products/[id]">) {
+  const product = await loadProduct((await params).id)
 
   return (
-    <main className="grid md:grid-cols-2 justify-center max-h-min md:p-5">
-      <section className="bg-gray-200">
-        <Image 
-          src = {product.image ?? "/placeholder.png"}
-          alt = {product.name}
-          width = {300}
-          height = {300}
-          className ="w-full"
+    <div className="page grid items-start gap-8 md:grid-cols-2 md:gap-12">
+      <div className="rounded-lg bg-slate-100">
+        <Image
+          src={product.image ?? "/placeholder.svg"}
+          alt={product.name}
+          width={600}
+          height={600}
+          preload
+          className="aspect-square w-full object-contain p-6"
         />
-      </section>
+      </div>
 
-      <section className="bg-slate-50 p-5">
-        <h1 className="text-3xl font-bold mt-2 md:text-5xl">{product.name}</h1>
-        <h2 className="text-2xl font-semibold mt-2 md:text-4xl">₱{product.price}</h2>
-        <h2 className="text-2xl mt-2 md:text-3xl">{product.category}</h2>
-        <h2 className="text-2xl mt-2">{product.rating}⭐</h2>
-        <h2 className="text-slate-600 mt-2 md:2xl">{product.stock} left</h2>
-        <p className="md:text-2xl mt-2">{product.description}</p>
-        <ProductActions 
-          productId = {product.id}
-          name = {product.name}
-          price = {product.price}
-          image = {product.image}
-          stock = {product.stock}
+      <div>
+        {product.category && (
+          <Link
+            href={`/products?category=${encodeURIComponent(product.category)}`}
+            className="text-slate-600 underline underline-offset-4 hover:text-slate-900"
+          >
+            {formatCategory(product.category)}
+          </Link>
+        )}
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance md:text-4xl">
+          {product.name}
+        </h1>
+        <p className="mt-2 text-slate-600">
+          {product.brand}
+          {product.brand && product.rating !== null && ", "}
+          {product.rating !== null && (
+            <>rated {product.rating.toFixed(1)} out of 5</>
+          )}
+        </p>
+        <p className="mt-4 text-3xl font-bold tabular-nums">
+          {formatPrice(product.price)}
+        </p>
+        <p className="mt-4 max-w-prose leading-relaxed">
+          {product.description}
+        </p>
+        <ProductActions
+          productId={product.id}
+          name={product.name}
+          price={product.price}
+          image={product.image}
+          stock={product.stock}
         />
-      </section>
-    </main>
+      </div>
+    </div>
   )
 }

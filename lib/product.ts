@@ -4,7 +4,7 @@ import { RowDataPacket, ResultSetHeader } from "mysql2"
 
 
 export async function getProductById(id: number) {
-  const [rows] = await db.query<RowDataPacket[]>(
+  const [rows] = await db.query<(DatabaseProduct & RowDataPacket)[]>(
     "SELECT * FROM products WHERE id = ?",
     [id]
   )
@@ -63,7 +63,28 @@ export async function updateProductFields(
   return result
 }
 
+export async function getCategories() {
+  const [rows] = await db.query<RowDataPacket[]>(
+    `SELECT DISTINCT category FROM products
+     WHERE category IS NOT NULL AND category <> ''
+     ORDER BY category`
+  )
+
+  return rows.map(row => String(row.category))
+}
+
+export async function getTopRatedProducts(limit: number) {
+  const [rows] = await db.query<(DatabaseProduct & RowDataPacket)[]>(
+    `SELECT * FROM products WHERE stock > 0
+     ORDER BY rating DESC, id ASC LIMIT ?`,
+    [limit]
+  )
+
+  return rows
+}
+
 type GetProductsOptions = {
+  ids?: number[]
   category?: string
   minPrice?: number
   maxPrice?: number
@@ -77,6 +98,7 @@ export async function getProducts(
   options: GetProductsOptions) {
 
   const {
+  ids,
   category,
   minPrice,
   maxPrice,
@@ -109,7 +131,13 @@ export async function getProducts(
 
   if (search) {
     conditions.push("name LIKE ?")
-    values.push(`%${search}%`)
+    // Escape % and _ so they are searched for literally.
+    values.push(`%${search.replace(/[\\%_]/g, "\\$&")}%`)
+  }
+
+  if (ids !== undefined && ids.length > 0) {
+    conditions.push(`id IN (${ids.map(() => "?").join(", ")})`)
+    values.push(...ids)
   }
 
   if (conditions.length > 0) {
@@ -117,12 +145,15 @@ export async function getProducts(
     countSql += " WHERE " + conditions.join(" AND ")
   }
   
+  // Ending with id keeps pages stable when products share a price or rating.
   if (sort === "price_asc") {
-    sql += " ORDER BY price ASC"
-  }
-
-  if (sort === "price_desc") {
-    sql += " ORDER BY price DESC"
+    sql += " ORDER BY price ASC, id ASC"
+  } else if (sort === "price_desc") {
+    sql += " ORDER BY price DESC, id ASC"
+  } else if (sort === "rating_desc") {
+    sql += " ORDER BY rating DESC, id ASC"
+  } else {
+    sql += " ORDER BY id ASC"
   }
 
   const [countRows] = await db.query<RowDataPacket[]> (
