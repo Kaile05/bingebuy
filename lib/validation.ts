@@ -5,10 +5,16 @@ export const PRODUCT_FIELDS = [
   "price"
 ]
 
+export const PRODUCT_SORTS = [
+  "price_asc",
+  "price_desc",
+  "rating_desc"
+]
+
 export function validateProductId (id: string): number | null {
   const productId = Number(id)
   if (
-    !Number.isInteger(productId) ||
+    !Number.isSafeInteger(productId) ||
     productId < 1 
   ) {
     return null
@@ -76,7 +82,7 @@ export function validatePatchData (
     
     ...(typeof data.price === "number"
       ? { price: data.price}
-      : [])
+      : {})
   }
 }
 
@@ -87,4 +93,4 @@ export function hasUnexpectedFields (
   return Object.keys(data).some(
     field => !allowedFields.includes(field)
   )
-}
+}

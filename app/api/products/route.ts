@@ -2,8 +2,9 @@ import { db } from "@/lib/db"
 import { ResultSetHeader } from "mysql2"
 import { getProducts } from "@/lib/product"
 import { successResponse, errorResponse } from "@/lib/response"
-import { hasUnexpectedFields, PRODUCT_FIELDS, validateProductData } from "@/lib/validation"
+import { hasUnexpectedFields, PRODUCT_FIELDS, PRODUCT_SORTS, validateProductData } from "@/lib/validation"
 import { handleError } from "@/lib/error"
+import { isAdminRequest } from "@/lib/admin"
 
 export async function GET( request: Request ) {
   const { searchParams } = new URL(request.url)
@@ -14,6 +15,7 @@ export async function GET( request: Request ) {
   const page = searchParams.get("page") ?? "1"
   const limit = searchParams.get("limit") ?? "10"
   const search = searchParams.get("search")
+  const idsParam = searchParams.get("ids")
 
   const pageNumber = Number(page)
   const limitNumber = Number(limit)
@@ -31,7 +33,7 @@ export async function GET( request: Request ) {
 
   if (
     minPriceNumber !== undefined &&
-    Number.isNaN(minPriceNumber)
+    !Number.isFinite(minPriceNumber)
   ) {
     return errorResponse (
       "minPrice must be a valid number",
@@ -41,7 +43,7 @@ export async function GET( request: Request ) {
 
   if (
     maxPriceNumber !== undefined &&
-    Number.isNaN(maxPriceNumber)
+    !Number.isFinite(maxPriceNumber)
   ) {
     return errorResponse (
       "maxPrice must be a valid number",
@@ -60,12 +62,23 @@ export async function GET( request: Request ) {
     )
   }
 
-  const allowedSorts = [
-    "price_asc",
-    "price_desc"
-  ]
+  let ids: number[] | undefined
 
-  if (sort && !allowedSorts.includes(sort)) {
+  if (idsParam !== null) {
+    ids = idsParam.split(",").map(Number)
+
+    if (
+      ids.length > 100 ||
+      ids.some(id => !Number.isInteger(id) || id < 1)
+    ) {
+      return errorResponse(
+        "ids must be a list of up to 100 positive integers",
+        400
+      )
+    }
+  }
+
+  if (sort && !PRODUCT_SORTS.includes(sort)) {
     return errorResponse(
       "Invalid sort input",
       400
@@ -96,6 +109,7 @@ export async function GET( request: Request ) {
   try {
 
     const result = await getProducts({
+      ids,
       category: category ?? undefined,
       minPrice: minPriceNumber,
       maxPrice: maxPriceNumber,
@@ -118,8 +132,6 @@ export async function GET( request: Request ) {
       }
     )
   } catch (error) {
-    console.error(error)
-
     return handleError(
       error,
       "Failed to fetch product"
@@ -128,6 +140,13 @@ export async function GET( request: Request ) {
 }
 
 export async function POST( request: Request) {
+  if (!(await isAdminRequest(request))) {
+    return errorResponse(
+      "Admin access required",
+      401
+    )
+  }
+
   let body: unknown
   try {
 
@@ -189,11 +208,9 @@ export async function POST( request: Request) {
     )
 
   } catch (error) {
-    console.error(error)
-
     return handleError(
       error,
       "Failed to create product"
     )
   }
-}
+}

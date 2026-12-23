@@ -32,18 +32,18 @@ export type UpdateProductInput = {
 }
 
 export type ProductResponse = {
-    success: boolean,
-    message: string,
-    data: {
-      products: DatabaseProduct[],
-      pagination: {
-        limit: number,
-        page: number,
-        totalPage: number,
-        totalProducts: number
-      }
+  success: boolean
+  message: string
+  data: {
+    products: DatabaseProduct[]
+    pagination: {
+      limit: number
+      page: number
+      totalPages: number
+      totalProducts: number
     }
   }
+}
 
 export type SingleProductResponse = {
   success: boolean

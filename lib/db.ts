@@ -1,8 +1,24 @@
+
 import mysql from "mysql2/promise"
 
-export const db = mysql.createPool({
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-})
+function createPool() {
+  return mysql.createPool({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    decimalNumbers: true,
+    allowPublicKeyRetrieval: true,
+  })
+}
+
+// Reuse one pool across hot reloads.
+const globalForDb = globalThis as unknown as {
+  dbPool?: ReturnType<typeof createPool>
+}
+
+export const db = globalForDb.dbPool ?? createPool()
+
+if (process.env.NODE_ENV !== "production") {
+  globalForDb.dbPool = db
+}
